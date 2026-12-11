@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نادي بصمة | التسجيل وقائمة المشاركين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-navy: #0a1f33;
+      --bg-mid: #0c3b4d;
+      --bg-teal: #0e7c7b;
+      --gold-light: #fae39c;
+      --gold-mid: #dcb865;
+      --gold-dark: #b68a36;
+      --teal-bright: #14b8a6;
+      --glass-bg: rgba(16, 46, 70, 0.58);
+      --glass-border: rgba(148, 226, 220, 0.28);
+      --card-bg: rgba(11, 37, 58, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      color: #ffffff;
+      min-height: 100vh;
+      background: radial-gradient(circle at 85% 90%, #108a82 0%, transparent 48%),
+                  radial-gradient(circle at 15% 15%, #0e3552 0%, transparent 50%),
+                  linear-gradient(155deg, #07192b 0%, #0b2d44 45%, #0c5860 100%);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 40px;
+    }
+
+    /* شريط التنقل بين التطبيقين */
+    .app-switcher {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      background: rgba(7, 25, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 6px;
+      border-radius: 50px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .switch-btn {
+      border: none;
+      background: transparent;
+      color: #bfe8e6;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .switch-btn.active {
+      background: linear-gradient(90deg, #0d8f8b 0%, #17b2a6 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.4);
+    }
+
+    .count-badge {
+      background: var(--gold-light);
+      color: #082034;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 1px 8px;
+      border-radius: 20px;
+      display: none;
+    }
+
+    .count-badge.visible {
+      display: inline-block;
+    }
+
+    /* الخلفية المعمارية */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-arch-top { position: absolute; top: -20px; left: -30px; width: 340px; opacity: 0.1; }
+    .bg-arch-bottom { position: absolute; bottom: -20px; right: -20px; width: 360px; opacity: 0.1; }
+
+    .dots-grid {
+      position: fixed;
+      width: 80px;
+      height: 110px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px);
+      background-size: 12px 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dots-left { top: 40%; left: 6%; }
+    .dots-right { bottom: 22%; right: 6%; }
+
+    /* الحاويات */
+    .app-view {
+      width: 100%;
+      max-width: 720px;
+      position: relative;
+      z-index: 2;
+      display: none;
+    }
+
+    .app-view.active {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= التطبيق الأول: صفحة البوستر والتسجيل ================= */
+    .poster-container {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .uni-badge {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(250, 227, 156, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .club-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .club-logo-name { font-size: 1.1rem; font-weight: 800; }
+    .club-logo-sub { font-size: 0.72rem; color: #b7dedc; margin-top: -4px; }
+
+    .hero-frame {
+      position: relative;
+      padding: 18px 20px 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-frame::before,
+    .hero-frame::after {
+      content: "";
+      position: absolute;
+      top: 40px;
+      bottom: 22px;
+      width: 45px;
+      border-bottom: 1.5px solid rgba(20, 184, 166, 0.55);
+      pointer-events: none;
+    }
+
+    .hero-frame::before {
+      right: 0;
+      border-right: 1.5px solid rgba(20, 184, 166, 0.55);
+      border-bottom-right-radius: 16px;
+    }
+
+    .hero-frame::after {
+      left: 0;
+      border-left: 1.5px solid rgba(20, 184, 166, 0.55);
+      border-bottom-left-radius: 16px;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: var(--gold-light);
+      animation: twinkle 2.8s infinite ease-in-out;
+    }
+    .sparkle-1 { top: 10px; right: 12%; font-size: 1.6rem; }
+    .sparkle-2 { top: 42px; right: 6%; font-size: 0.9rem; animation-delay: 0.8s; }
+    .sparkle-3 { bottom: 35px; left: 10%; font-size: 1.4rem; animation-delay: 1.4s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .main-title {
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #fff3c4 0%, #e5be67 55%, #c4933b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+      margin-bottom: 14px;
+    }
+
+    .club-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #0d8f8b 0%, #19b6a8 100%);
+      font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+      font-weight: 800;
+      padding: 6px 40px;
+      transform: skewX(-14deg);
+      border-radius: 8px;
+      box-shadow: 0 8px 25px rgba(20, 184, 166, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .club-pill span { display: inline-block; transform: skewX(14deg); }
+
+    .tagline {
+      font-size: clamp(1rem, 2.8vw, 1.22rem);
+      font-weight: 700;
+      color: #eaf6f6;
+      line-height: 1.6;
+      max-width: 480px;
+      margin: 0 auto 28px;
+    }
+
+    .conditions-wrapper {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 40px 22px 26px;
+      margin-top: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+    }
+
+    .section-badge {
+      position: absolute;
+      top: -21px;
+      left: 50%;
+      transform: translateX(-50%) skewX(-16deg);
+      background: linear-gradient(90deg, #0d666c 0%, #159a94 100%);
+      border: 1.5px solid rgba(154, 240, 232, 0.55);
+      border-right: 6px solid var(--gold-mid);
+      border-left: 6px solid var(--gold-mid);
+      padding: 6px 34px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .section-badge h2 { transform: skewX(16deg); font-size: 1.25rem; font-weight: 800; }
+
+    .conditions-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .condition-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px 16px 52px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: right;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .condition-card:hover { transform: translateY(-3px); border-color: var(--gold-mid); }
+
+    .card-number {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 50%, transparent 51%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 4px 0 0 9px;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #0b2438;
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      color: var(--gold-light);
+    }
+
+    .card-text { font-size: clamp(0.98rem, 2.5vw, 1.15rem); font-weight: 700; line-height: 1.5; }
+
+    .cta-section { margin-top: 34px; display: flex; flex-direction: column; align-items: center; }
+
+    .cta-box {
+      position: relative;
+      background: rgba(9, 34, 54, 0.8);
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      border-radius: 16px;
+      padding: 32px 28px 18px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .cta-btn {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%) skewX(-16deg);
+      background: linear-gradient(90deg, #0d666c 0%, #17aca4 100%);
+      border: 1.5px solid rgba(154, 240, 232, 0.65);
+      border-right: 6px solid var(--gold-mid);
+      border-left: 6px solid var(--gold-mid);
+      color: #ffffff;
+      padding: 8px 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 22px rgba(20, 184, 166, 0.45);
+      white-space: nowrap;
+      transition: transform 0.2s ease;
+    }
+
+    .cta-btn:hover { transform: translateX(-50%) skewX(-16deg) scale(1.05); }
+    .cta-btn span, .cta-btn svg { transform: skewX(16deg); }
+
+    .cta-subtext { font-size: 1rem; font-weight: 700; color: #e4f5f4; }
+    .footer-note { margin-top: 18px; font-size: 0.98rem; font-weight: 700; color: #cdebe9; }
+
+    /* ================= شاشة القفل بالرمز السري ================= */
+    .lock-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 38px 24px;
+      max-width: 420px;
+      margin: 24px auto;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .lock-icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: rgba(250, 227, 156, 0.14);
+      border: 2px solid var(--gold-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+    }
+
+    .lock-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .lock-desc {
+      font-size: 0.92rem;
+      color: #c5e8e6;
+      margin-bottom: 20px;
+    }
+
+    .pin-input {
+      width: 100%;
+      max-width: 240px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      background: rgba(7, 25, 41, 0.9);
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 6px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--gold-mid);
+    }
+
+    .pin-error {
+      color: #fca5a5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      max-width: 240px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #d7af53 0%, #f5da8c 100%);
+      color: #082034;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= التطبيق الثاني: قائمة المسجلين والمشاركين ================= */
+    .dashboard-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+      display: none;
+    }
+
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dash-title { font-size: 1.4rem; font-weight: 900; color: var(--gold-light); }
+    .dash-subtitle { font-size: 0.88rem; color: #bfe6e4; }
+
+    .dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .action-btn {
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      background: rgba(11, 37, 58, 0.85);
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .action-btn:hover { background: rgba(20, 184, 166, 0.3); }
+    .action-btn.gold {
+      background: linear-gradient(90deg, #c99e44 0%, #f1d483 100%);
+      color: #082034;
+      border: none;
+    }
+    .action-btn.lock {
+      border-color: rgba(250, 227, 156, 0.45);
+      color: var(--gold-light);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--gold-light); }
+    .stat-label { font-size: 0.82rem; color: #bfe6e4; }
+
+    .filters-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filters-bar input,
+    .filters-bar select {
+      flex: 1;
+      min-width: 160px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(7, 25, 41, 0.88);
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .participants-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .participant-item {
+      background: var(--card-bg);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .participant-info { display: flex; align-items: center; gap: 12px; }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #14b8a6, #0d666c);
+      border: 2px solid var(--gold-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .p-name { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+    .p-meta { font-size: 0.84rem; color: #b7dedc; }
+
+    .participant-controls { display: flex; align-items: center; gap: 8px; }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .status-pending {
+      background: rgba(250, 227, 156, 0.18);
+      color: var(--gold-light);
+      border: 1px solid rgba(250, 227, 156, 0.45);
+    }
+
+    .status-accepted {
+      background: rgba(20, 184, 166, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.45);
+    }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: #b7dedc;
+      font-weight: 700;
+    }
+
+    /* النافذة المنبثقة للتسجيل */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 26, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: linear-gradient(160deg, #0b263d 0%, #0d4552 100%);
+      border: 1.5px solid var(--teal-bright);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 22px;
+      position: relative;
+      text-align: right;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      background: transparent;
+      border: none;
+      color: #9dd5d3;
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; color: #dff5f4; }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      background: rgba(7, 25, 41, 0.85);
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin: 12px 0 18px;
+      color: #d6eeee;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #d7af53 0%, #f5da8c 100%);
+      color: #082034;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .success-msg h3 { color: var(--gold-light); margin-bottom: 8px; font-size: 1.25rem; }
+
+    .close-success-btn {
+      margin-top: 14px;
+      background: linear-gradient(90deg, #0d8f8b, #17b2a6);
+      color: #fff;
+      border: none;
+      padding: 9px 24px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .uni-badge { width: 48px; height: 48px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .switch-btn { padding: 7px 12px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط التبديل بين التطبيقين -->
+  <nav class="app-switcher" aria-label="التبديل بين التطبيقات">
+    <button class="switch-btn active" id="tabRegister" onclick="switchApp('register')">
+      <span>بوابة التسجيل</span>
+    </button>
+    <button class="switch-btn" id="tabParticipants" onclick="switchApp('participants')">
+      <span id="tabLockIcon">🔒</span>
+      <span>قائمة المسجلين</span>
+      <span class="count-badge" id="navCountBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- ديكورات الخلفية -->
+  <div class="bg-decor">
+    <svg class="bg-arch-top" viewBox="0 0 200 200" fill="none" stroke="#ffffff" stroke-width="1.2">
+      <rect x="20" y="50" width="160" height="140"/>
+      <path d="M55 190 V105 C55 75 145 75 145 105 V190"/>
+      <line x1="20" y1="80" x2="180" y2="80"/>
+    </svg>
+    <svg class="bg-arch-bottom" viewBox="0 0 200 200" fill="none" stroke="#ffffff" stroke-width="1.2">
+      <rect x="15" y="40" width="170" height="150"/>
+      <path d="M60 190 V110 C60 80 140 80 140 110 V190"/>
+      <line x1="15" y1="70" x2="185" y2="70"/>
+    </svg>
+  </div>
+  <div class="dots-grid dots-left"></div>
+  <div class="dots-grid dots-right"></div>
+
+  <!-- ================= التطبيق 1: بوابة التسجيل ================= -->
+  <section class="app-view active" id="viewRegister">
+    <div class="poster-container">
+      <header class="top-header">
+        <div class="club-logo">
+          <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+            <path d="M18 44C14 39 14 27 20 20C26 13 38 13 44 20" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22 46C18 41 19 29 24 23C29 18 37 18 42 24" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M27 48C24 42 25 32 29 27C33 23 38 24 41 29" stroke="#99f6e4" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 50C32 39 36 28 49 23C49 34 43 44 32 50Z" fill="#2dd4bf"/>
+            <path d="M14 44C18 52 25 56 32 56C39 56 46 52 50 44" stroke="#e5be67" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div class="club-logo-name">نادي بصمة</div>
+          <div class="club-logo-sub">نادي طلابي جامعي</div>
+        </div>
+
+        <div class="uni-badge" title="شعار الجامعة">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="19" stroke="#fae39c" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="24" cy="24" r="13" stroke="#99f6e4" stroke-width="1.5"/>
+            <path d="M17 26L24 19L31 26M20 24V31H28V24" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <div class="hero-frame">
+        <span class="sparkle sparkle-1">✦</span>
+        <span class="sparkle sparkle-2">✦</span>
+        <span class="sparkle sparkle-3">✦</span>
+
+        <h1 class="main-title">فتح باب التسجيل<br />للانضمام</h1>
+        <div class="club-pill"><span>إلى نادي بصمة</span></div>
+        <p class="tagline">
+          كن جزءاً من فريق يصنع الأثر<br />
+          ويترك بصمة في المحيط الجامعي
+        </p>
+      </div>
+
+      <div class="conditions-wrapper">
+        <div class="section-badge"><h2>شروط الانضمام:</h2></div>
+
+        <div class="conditions-list">
+          <div class="condition-card">
+            <div class="card-number">1</div>
+            <div class="card-icon">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 17L24 11L38 17L24 23L10 17Z"/>
+                <path d="M17 20V27C17 30 20 32 24 32C28 32 31 30 31 27V20"/>
+                <rect x="26" y="30" width="16" height="11" rx="2" fill="#0b253a"/>
+                <circle cx="31" cy="35.5" r="1.8"/>
+              </svg>
+            </div>
+            <div class="card-text">أن تكون طالباً جامعياً<br />ضمن السنة الجارية</div>
+          </div>
+
+          <div class="condition-card">
+            <div class="card-number">2</div>
+            <div class="card-icon">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="24" cy="14" r="6"/>
+                <path d="M21 12L27 16M27 12L21 16"/>
+                <path d="M10 29L16 24L22 28L28 24L38 30"/>
+                <path d="M13 33L21 38L33 32"/>
+              </svg>
+            </div>
+            <div class="card-text">عدم الانضمام لأي نادٍ آخر</div>
+          </div>
+
+          <div class="condition-card">
+            <div class="card-number">3</div>
+            <div class="card-icon">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="22" cy="23" r="10"/>
+                <path d="M17.5 23L20.5 26L26.5 20"/>
+                <circle cx="35" cy="35" r="5" fill="#0b253a"/>
+              </svg>
+            </div>
+            <div class="card-text">الجدية والموثوقية في العمل</div>
+          </div>
+
+          <div class="condition-card">
+            <div class="card-number">4</div>
+            <div class="card-icon">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M14 34C11 29 12 20 17 15C22 10 30 11 34 16"/>
+                <path d="M18 36C15 31 16 23 20 19C24 15 29 16 32 20"/>
+                <path d="M25 38C25 30 30 24 38 22C38 30 33 36 25 38Z" fill="#5eead4" stroke="none"/>
+              </svg>
+            </div>
+            <div class="card-text">الرغبة في ترك بصمة جميلة<br />بالمحيط الجامعي</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-section">
+        <div class="cta-box">
+          <button class="cta-btn" id="openModalBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>سجّل الآن</span>
+          </button>
+          <p class="cta-subtext">اضغط على الزر لتعبئة استمارة الانضمام مباشرة</p>
+        </div>
+        <p class="footer-note">المقاعد محدودة • انضم إلينا واصنع الفرق!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= التطبيق 2: قائمة المشاركين (محمي بالرمز) ================= -->
+  <section class="app-view" id="viewParticipants">
+    <!-- شاشة إدخال الرمز -->
+    <div class="lock-card" id="lockScreen">
+      <div class="lock-icon-wrap">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2 class="lock-title">قائمة المسجلين محمية</h2>
+      <p class="lock-desc">أدخل رمز الدخول الخاص بالمشرفين لعرض الأسماء</p>
+      <form id="pinForm">
+        <input type="password" inputmode="numeric" id="pinInput" class="pin-input" placeholder="••••" required />
+        <div class="pin-error" id="pinError">الرمز غير صحيح، حاول مرة أخرى</div>
+        <div>
+          <button type="submit" class="unlock-btn">دخول</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- لوحة المسجلين (تظهر بعد إدخال 1991) -->
+    <div class="dashboard-card" id="participantsDashboard">
+      <div class="dash-header">
+        <div>
+          <h2 class="dash-title">قائمة المشاركين والمسجلين</h2>
+          <p class="dash-subtitle">متابعة جميع الطلبات المسجلة في نادي بصمة</p>
+        </div>
+        <div class="dash-actions">
+          <button class="action-btn gold" onclick="openRegistrationModal()">+ إضافة مشارك</button>
+          <button class="action-btn" onclick="exportToCSV()">تصدير Excel</button>
+          <button class="action-btn lock" onclick="lockParticipants()">🔒 قفل</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">إجمالي المسجلين</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAccepted">0</div>
+          <div class="stat-label">تم قبولهم</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statPending">0</div>
+          <div class="stat-label">قيد المراجعة</div>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الكلية..." oninput="renderParticipants()" />
+        <select id="yearFilter" onchange="renderParticipants()">
+          <option value="all">كل السنوات الدراسية</option>
+          <option value="السنة الأولى">السنة الأولى</option>
+          <option value="السنة الثانية">السنة الثانية</option>
+          <option value="السنة الثالثة">السنة الثالثة</option>
+          <option value="السنة الرابعة / ماستر">السنة الرابعة / ماستر</option>
+        </select>
+      </div>
+
+      <div class="participants-list" id="participantsList"></div>
+    </div>
+  </section>
+
+  <!-- نموذج التسجيل المنبثق -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="إغلاق">&times;</button>
+
+      <div id="formContainer">
+        <h3 class="modal-title">استمارة الانضمام إلى نادي بصمة</h3>
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="fullName">الاسم الكامل</label>
+            <input type="text" id="fullName" placeholder="أدخل اسمك الكامل" required />
+          </div>
+          <div class="form-group">
+            <label for="faculty">الكلية / التخصص</label>
+            <input type="text" id="faculty" placeholder="مثال: كلية الهندسة - إعلام آلي" required />
+          </div>
+          <div class="form-group">
+            <label for="year">السنة الدراسية</label>
+            <select id="year" required>
+              <option value="">اختر السنة الدراسية</option>
+              <option value="السنة الأولى">السنة الأولى</option>
+              <option value="السنة الثانية">السنة الثانية</option>
+              <option value="السنة الثالثة">السنة الثالثة</option>
+              <option value="السنة الرابعة / ماستر">السنة الرابعة / ماستر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contact">رقم الهاتف أو البريد الإلكتروني</label>
+            <input type="text" id="contact" placeholder="05XX XX XX XX" required />
+          </div>
+          <label class="checkbox-group">
+            <input type="checkbox" required />
+            <span>أقرّ باستيفائي لجميع شروط الانضمام المذكورة</span>
+          </label>
+          <button type="submit" class="submit-btn">إرسال طلب الانضمام</button>
+        </form>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <h3>تم تسجيلك بنجاح! ✨</h3>
+        <p>شكراً لانضمامك إلى <strong>نادي بصمة</strong>، سنتواصل معك قريباً.</p>
+        <button class="close-success-btn" onclick="modal.classList.remove('active')">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'basma_club_participants_v1';
+    const ACCESS_CODE = '1991';
+    let isUnlocked = false;
+
+    const defaultParticipants = [
+      {
+        id: 1,
+        name: 'أمين بن علي',
+        faculty: 'كلية التكنولوجيا - هندسة كهربائية',
+        year: 'السنة الثانية',
+        contact: '0551234567',
+        status: 'accepted',
+        date: '2025/02/18'
+      },
+      {
+        id: 2,
+        name: 'سارة منصوري',
+        faculty: 'كلية العلوم - إعلام آلي',
+        year: 'السنة الثالثة',
+        contact: 'sara.m@univ.dz',
+        status: 'pending',
+        date: '2025/02/19'
+      }
+    ];
+
+    function getParticipants() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultParticipants));
+        return [...defaultParticipants];
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveParticipants(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateCounts();
+    }
+
+    // التحقق من الرمز السري 1991
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const lockScreen = document.getElementById('lockScreen');
+    const participantsDashboard = document.getElementById('participantsDashboard');
+    const tabLockIcon = document.getElementById('tabLockIcon');
+    const navCountBadge = document.getElementById('navCountBadge');
+
+    pinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (pinInput.value.trim() === ACCESS_CODE) {
+        isUnlocked = true;
+        pinError.style.display = 'none';
+        pinInput.value = '';
+        lockScreen.style.display = 'none';
+        participantsDashboard.style.display = 'block';
+        tabLockIcon.style.display = 'none';
+        navCountBadge.classList.add('visible');
+        renderParticipants();
+      } else {
+        pinError.style.display = 'block';
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    });
+
+    function lockParticipants() {
+      isUnlocked = false;
+      participantsDashboard.style.display = 'none';
+      lockScreen.style.display = 'block';
+      tabLockIcon.style.display = 'inline';
+      navCountBadge.classList.remove('visible');
+      pinInput.value = '';
+      pinError.style.display = 'none';
+    }
+
+    // التبديل بين التطبيقين
+    function switchApp(appName) {
+      const viewRegister = document.getElementById('viewRegister');
+      const viewParticipants = document.getElementById('viewParticipants');
+      const tabRegister = document.getElementById('tabRegister');
+      const tabParticipants = document.getElementById('tabParticipants');
+
+      if (appName === 'register') {
+        viewRegister.classList.add('active');
+        viewParticipants.classList.remove('active');
+        tabRegister.classList.add('active');
+        tabParticipants.classList.remove('active');
+      } else {
+        viewRegister.classList.remove('active');
+        viewParticipants.classList.add('active');
+        tabRegister.classList.remove('active');
+        tabParticipants.classList.add('active');
+        if (isUnlocked) {
+          renderParticipants();
+        } else {
+          setTimeout(() => pinInput.focus(), 100);
+        }
+      }
+    }
+
+    // إدارة النافذة المنبثقة للتسجيل
+    const modal = document.getElementById('registerModal');
+    const openBtn = document.getElementById('openModalBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const form = document.getElementById('registerForm');
+    const formContainer = document.getElementById('formContainer');
+    const successMsg = document.getElementById('successMsg');
+
+    function openRegistrationModal() {
+      form.reset();
+      formContainer.style.display = 'block';
+      successMsg.style.display = 'none';
+      modal.classList.add('active');
+    }
+
+    openBtn.addEventListener('click', openRegistrationModal);
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+
+    // حفظ مشارك جديد عند الإرسال
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fullName').value.trim();
+      const faculty = document.getElementById('faculty').value.trim();
+      const year = document.getElementById('year').value;
+      const contact = document.getElementById('contact').value.trim();
+
+      const participants = getParticipants();
+      const today = new Date().toLocaleDateString('en-CA').replace(/-/g, '/');
+
+      participants.unshift({
+        id: Date.now(),
+        name,
+        faculty,
+        year,
+        contact,
+        status: 'pending',
+        date: today
+      });
+
+      saveParticipants(participants);
+      if (isUnlocked) renderParticipants();
+
+      formContainer.style.display = 'none';
+      successMsg.style.display = 'block';
+    });
+
+    function updateCounts() {
+      const list = getParticipants();
+      const total = list.length;
+      const accepted = list.filter(p => p.status === 'accepted').length;
+      const pending = total - accepted;
+
+      navCountBadge.textContent = total;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statAccepted').textContent = accepted;
+      document.getElementById('statPending').textContent = pending;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderParticipants() {
+      if (!isUnlocked) return;
+
+      const list = getParticipants();
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const yearFilter = document.getElementById('yearFilter').value;
+      const container = document.getElementById('participantsList');
+
+      const filtered = list.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(search) || p.faculty.toLowerCase().includes(search);
+        const matchesYear = yearFilter === 'all' || p.year === yearFilter;
+        return matchesSearch && matchesYear;
+      });
+
+      updateCounts();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">لا توجد أسماء مطابقة حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const initial = p.name.charAt(0) || 'ب';
+        const isAccepted = p.status === 'accepted';
+        return `
+          <div class="participant-item">
+            <div class="participant-info">
+              <div class="avatar-circle">${escapeHtml(initial)}</div>
+              <div>
+                <div class="p-name">${escapeHtml(p.name)}</div>
+                <div class="p-meta">${escapeHtml(p.faculty)} • ${escapeHtml(p.year)}</div>
+                <div class="p-meta">📞 ${escapeHtml(p.contact)} | 📅 ${escapeHtml(p.date)}</div>
+              </div>
+            </div>
+            <div class="participant-controls">
+              <button class="status-pill ${isAccepted ? 'status-accepted' : 'status-pending'}" onclick="toggleStatus(${p.id})" title="اضغط لتغيير الحالة">
+                ${isAccepted ? '✓ مقبول' : '⏳ قيد المراجعة'}
+              </button>
+              <button class="delete-btn" onclick="deleteParticipant(${p.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleStatus(id) {
+      const list = getParticipants().map(p => {
+        if (p.id === id) {
+          p.status = p.status === 'accepted' ? 'pending' : 'accepted';
+        }
+        return p;
+      });
+      saveParticipants(list);
+      renderParticipants();
+    }
+
+    function deleteParticipant(id) {
+      if (!confirm('هل تريد حذف هذا المشارك من القائمة؟')) return;
+      const list = getParticipants().filter(p => p.id !== id);
+      saveParticipants(list);
+      renderParticipants();
+    }
+
+    function exportToCSV() {
+      const list = getParticipants();
+      if (list.length === 0) {
+        alert('القائمة فارغة حالياً.');
+        return;
+      }
+
+      const headers = ['الاسم الكامل', 'الكلية / التخصص', 'السنة الدراسية', 'التواصل', 'الحالة', 'تاريخ التسجيل'];
+      const rows = list.map(p => [
+        p.name,
+        p.faculty,
+        p.year,
+        p.contact,
+        p.status === 'accepted' ? 'مقبول' : 'قيد المراجعة',
+        p.date
+      ]);
+
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'مسجلي_نادي_بصمة.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateCounts();
+  </script>
+</body>
+</html>
